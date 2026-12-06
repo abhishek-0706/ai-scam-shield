@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, urlencode
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -22,6 +23,33 @@ app = FastAPI(
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
 )
+
+class OriginalPath:
+    """Restore the request path that the platform's rewrite threw away.
+
+    Vercel routes every /api/* request to one function, and the function is
+    handed the rewrite's destination (`/api/index`) rather than the path the
+    caller asked for. `vercel.json` therefore carries the original path in a
+    query parameter, and this middleware puts it back before routing happens,
+    so the same application serves identical routes locally and in production.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") == "http":
+            params = parse_qs(scope.get("query_string", b"").decode("utf-8", "replace"))
+            original = (params.pop("__vpath", None) or [None])[0]
+            if original and original.startswith("/"):
+                scope = dict(scope)
+                scope["path"] = original
+                scope["raw_path"] = original.encode("utf-8")
+                scope["query_string"] = urlencode(params, doseq=True).encode("utf-8")
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(OriginalPath)
 
 app.add_middleware(
     CORSMiddleware,

@@ -4,7 +4,10 @@
 someone said on a call. You get a risk score, the exact words that produced it underlined in
 your own text, and one safe thing to do next.
 
-Built for the AI Scam Shield challenge. Live demo and repository links are at the bottom.
+**Live demo:** <https://ai-scam-shield-drab.vercel.app>  
+**Repository:** <https://github.com/abhishek-0706/ai-scam-shield>
+
+Built for the AI Scam Shield challenge. The demo needs no sign-in and no API key.
 
 ---
 
@@ -211,8 +214,15 @@ To add the model layer, copy `.env.example` to `.env` and set `LLM_API_KEY`, or 
 
 ```bash
 export LLM_API_KEY=...          # any OpenAI-compatible provider
+export LLM_BASE_URL=https://api.groq.com/openai/v1
 export LLM_MODEL=llama-3.3-70b-versatile
 ```
+
+Any OpenAI-compatible endpoint works, and several have a free tier that needs no card:
+Groq (the default above), OpenRouter with one of its `:free` model ids, or Google AI Studio
+through its OpenAI-compatible endpoint. Point `LLM_BASE_URL` and `LLM_MODEL` at whichever you
+use. If the key is missing or the quota runs out, the deployment keeps working on the
+deterministic layer.
 
 Run the evaluation:
 
@@ -243,10 +253,18 @@ rule score, the model's score, the delta between them and the latency. Interacti
 
 ### Deploying
 
-The repository deploys to Vercel as-is: `public/` is served statically and `vercel.json`
-rewrites `/api/*` to a single Python function, so the whole API runs on one cold start. Set
-`LLM_API_KEY` in the project's environment variables if you want the model layer; without it
-the deployment still works.
+The repository deploys to Vercel as-is, on the free tier: `public/` is served statically and
+`vercel.json` rewrites `/api/*` to a single Python function, so the whole API runs on one cold
+start.
+
+One detail worth knowing if you fork this. Vercel hands a rewritten request the destination
+path (`/api/index`), not the path the caller asked for, so every route 404s under the obvious
+configuration. The rewrite therefore carries the original path in a query parameter and an
+ASGI middleware restores it before routing, which keeps the same application serving identical
+routes locally and in production.
+
+Set `LLM_API_KEY` in the project's environment variables if you want the model layer; without
+it the deployment still works.
 
 ---
 
