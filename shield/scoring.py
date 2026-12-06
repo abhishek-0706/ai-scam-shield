@@ -43,10 +43,20 @@ def rules_score(signals):
     safe = [s for s in signals if s["severity"] == "safe"]
 
     risky.sort(key=lambda s: -s["weight"])
+    lead = risky[0]["weight"] if risky else 0
     total = 0.0
+    tail = 0.0
     contributions = []
     for rank, s in enumerate(risky):
         contrib = s["weight"] * (DECAY ** rank)
+        if rank:
+            # Decay alone still lets a long tail of weak signals out-total one
+            # strong signal: ten mediums reach 41 while a lone critical sits at
+            # 36. Cap what the tail may add at the leading weight, so quantity
+            # of weak evidence can at most double the strongest single piece
+            # and never overtake a more severe finding.
+            contrib = min(contrib, max(0.0, lead - tail))
+            tail += contrib
         total += contrib
         contributions.append({"id": s["id"], "weight": s["weight"],
                               "applied": round(contrib, 2)})

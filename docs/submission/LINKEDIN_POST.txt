@@ -1,0 +1,81 @@
+LINKEDIN POST - READY TO PASTE
+The submission form needs the URL of this post, so publish it first, then paste
+the link into the form.
+
+----------------------------------------------------------------------------
+
+A scam detector that says "scam: 0.91" changes nothing.
+
+The person reading it is being rushed by someone claiming to be from their bank.
+A number with no reason attached does not survive that pressure.
+
+So for the PromptWars x Sphoorthy AI Scam Shield challenge I built something
+that has to answer a harder question: why.
+
+Paste a message, an email, a link, or what someone said on a call. AI Scam
+Shield underlines the exact words that made it suspicious, explains the
+mechanism behind each one in plain language, names the scam family, and gives
+you one safe thing to do next and where to report it.
+
+Two layers, and the first one is the one that must not fail.
+
+A deterministic engine: 36 detectors, offline URL and domain forensics,
+punycode and homoglyph checks, typosquat detection against 53 brands. No key,
+no network, about 9 milliseconds. Then an optional language model adds a second
+opinion and better wording, and returns nothing on any failure, so the tool
+still answers when a quota runs out. A safety tool that goes dark when a quota
+dies is not a safety tool.
+
+Measured on 115 labelled messages: 93.0% accuracy, 97.0% precision, 91.4%
+recall on the deterministic layer alone.
+
+The half of that dataset I care about is the safe half. It is built from hard
+negatives: genuine bank OTP alerts that warn you not to share them, real
+delivery notices, actual sale offers, a password reset the user asked for, a
+friend genuinely asking to borrow money. A tool that cries wolf on a real bank
+message gets dismissed within a week, and after that it protects nobody.
+
+Three things that took most of the work, and all three are about not being
+wrong:
+
+1. "Do not share this OTP" and "share this OTP with me" contain the same words.
+   Telling them apart took negation handling.
+
+2. Banks print "we will never ask for your password, OTP, PIN or CVV" - one
+   line naming every secret at once, which reads exactly like the request it
+   warns against. That needed a disclaimer barrier.
+
+3. Couriers genuinely ask for a one-time code at the door. Two real delivery
+   messages were scoring 80 out of 100 until a mitigation learned to check
+   whether the message also carried a link, a payment or a threat.
+
+Those three fixes took precision from 91% to 97%.
+
+Indian context throughout: UPI collect-request fraud, digital arrest calls,
+fake KYC, electricity disconnection at night, task-job lures, loan apps, in
+English, Hinglish and Devanagari. Guidance points at cybercrime.gov.in, the
+1930 helpline and Chakshu.
+
+Every false positive and every false negative is listed by name in the
+repository, with a threshold sweep. A detector reported without its failures is
+a press release.
+
+Try it, no sign-in and no key needed:
+https://ai-scam-shield-drab.vercel.app
+
+Code and the full evaluation:
+https://github.com/abhishek-0706/ai-scam-shield
+
+#PromptWars #Sphoorthy #Hack2skill #AI #CyberSecurity #ScamAwareness
+#DigitalSafety #Python #OpenSource
+
+----------------------------------------------------------------------------
+
+NOTES BEFORE POSTING
+
+- Check the live link opens on your phone before you publish the post.
+- The strongest screenshot is the result panel with the evidence underlined in
+  the original message. The KYC phishing example chip produces it in one click.
+- If you would rather lead with the story than the numbers, open with the
+  delivery-OTP example: two genuine courier messages scoring 80, and what it
+  took to fix that without losing the scam that imitates them.

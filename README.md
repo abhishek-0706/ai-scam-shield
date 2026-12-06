@@ -1,5 +1,8 @@
 # AI Scam Shield
 
+[![CI](https://github.com/abhishek-0706/ai-scam-shield/actions/workflows/ci.yml/badge.svg)](https://github.com/abhishek-0706/ai-scam-shield/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **Detect, explain and prevent digital scams.** Paste a message, an email, a link or what
 someone said on a call. You get a risk score, the exact words that produced it underlined in
 your own text, and one safe thing to do next.
@@ -34,7 +37,7 @@ Two layers, and the first one is the one that must not fail.
          │
          ▼
 ┌────────────────────────┐
-│  1. Deterministic      │   offline · ~9 ms · no key, no network
+│  1. Deterministic      │   offline · ~10 ms · no key, no network
 │     engine             │
 │                        │
 │  · 36 pattern          │──▶ signals, each with the character
@@ -151,8 +154,8 @@ borrow money. Each is paired against the scam it resembles.
 | False negatives | 6 | **1** |
 | False positives | **2** | 9 |
 | Scam family named correctly | 45.3% | 46.4% |
-| Latency p50 | **9.3 ms** | 3,045 ms |
-| Latency p95 | **14.2 ms** | 5,137 ms |
+| Latency p50 | **11.7 ms** | 3,045 ms |
+| Latency p95 | **17.1 ms** | 5,137 ms |
 
 The model layer is a trade, not an upgrade, and the honest reading is that **it nearly
 eliminates misses and costs false alarms**: six scams slipped past the lexicon and only one
@@ -244,6 +247,29 @@ through its OpenAI-compatible endpoint. Point `LLM_BASE_URL` and `LLM_MODEL` at 
 use. If the key is missing or the quota runs out, the deployment keeps working on the
 deterministic layer.
 
+Run the tests:
+
+```bash
+python -m pytest tests/ -q
+```
+
+29 tests, about three seconds, no network and no API key. They are not coverage for its own
+sake — each one pins a decision that took measurement to reach, so a later edit to the lexicon
+cannot quietly undo it:
+
+- `tests/test_engine.py` holds the precision work in place. A genuine bank alert saying *"Do
+  not share this OTP"* must stay safe while *"share the OTP with me"* is flagged; a bank's
+  *"we will never ask for your password, OTP, PIN or CVV"* disclaimer must not read as the
+  request it warns against; a real courier asking for a delivery code must not score like the
+  scam that imitates it; and the model must not be able to argue away a structural finding.
+- `tests/test_eval_regression.py` replays all 115 labelled messages offline and fails if the
+  accuracy, precision or recall quoted above slips by more than two points. Latency is
+  deliberately not asserted: it varies with the host, and a timing threshold in CI is a flaky
+  test rather than a measurement.
+
+GitHub Actions runs both on every push, across Python 3.11, 3.12 and 3.13, with no API key
+set — so CI exercises the deterministic layer exactly as an offline user receives it.
+
 Run the evaluation:
 
 ```bash
@@ -306,7 +332,12 @@ eval/
   dataset.jsonl  115 labelled messages, 70 scam, 45 hard negatives
   run_eval.py    metrics, threshold sweep, and every individual failure
   RESULTS.md     generated
+tests/
+  test_engine.py           the precision decisions, pinned
+  test_eval_regression.py  the published numbers, gated
+.github/workflows/ci.yml   tests on Python 3.11-3.13, no API key
 api/index.py     Vercel entry point
+docs/submission/ submission notes
 ```
 
 ---

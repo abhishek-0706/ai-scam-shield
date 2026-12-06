@@ -1,0 +1,51 @@
+PROMPTWARS X SPHOORTHY - FINAL SUBMISSION
+AI Scam Shield: Detect, Explain & Prevent Digital Scams
+
+CHALLENGE
+AI Scam Shield: Detect, Explain & Prevent Digital Scams
+
+PUBLIC GITHUB REPOSITORY LINK
+https://github.com/abhishek-0706/ai-scam-shield
+
+DEPLOYED LINK
+https://ai-scam-shield-drab.vercel.app
+
+LINKEDIN POST
+<paste the URL after publishing LINKEDIN_POST.txt>
+
+SUBMITTED BY
+Abhishek Agarwal
+
+
+PROTOTYPE BRIEF
+
+AI Scam Shield tells a person why a message is a scam, not just that it is.
+Paste an SMS, email, link or what someone said on a call, and it returns a risk
+score, the exact words that produced it underlined in the original text, a
+plain-language explanation of the mechanism behind each signal, a playbook for
+that scam family, and where to report it.
+
+Two layers. A deterministic engine of 36 detectors with offline URL and domain
+forensics runs in about 10 ms with no key and no network. An optional language
+model adds a second opinion and better wording, and returns nothing on any
+failure so the tool still answers when a quota runs out.
+
+Measured on 115 labelled messages whose safe half is built from hard negatives:
+93.0% accuracy, 97.0% precision and 91.4% recall on the deterministic layer
+alone. Every false positive and false negative is listed by name in the
+repository, with a threshold sweep, because a detector reported without its
+failures is a press release.
+
+Indian context throughout: UPI collect fraud, digital arrest, fake KYC,
+electricity disconnection, task-job lures, loan apps, in English, Hinglish and
+Devanagari. Guidance points at cybercrime.gov.in, the 1930 helpline and Chakshu.
+
+
+WHAT TO LOOK AT FIRST
+
+1. The deployed link. It needs no sign-in and no key. Use the example chips,
+   including the two marked safe, then tick "Rules only" and run them again to
+   see the deterministic layer answer on its own.
+2. README.md in the repository: architecture, the measured comparison of both
+   layers, and an honest limitations section.
+3. eval/RESULTS.md: every individual failure, named, with a threshold sweep.

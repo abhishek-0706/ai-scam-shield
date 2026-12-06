@@ -1,0 +1,67 @@
+FINAL VALIDATION - 6 December 2026
+AI Scam Shield, PromptWars x Sphoorthy
+
+LINKS
+Repository https://github.com/abhishek-0706/ai-scam-shield - public, MIT licensed.
+Deployment https://ai-scam-shield-drab.vercel.app - HTTP 200, no sign-in, no key
+needed by the visitor. Vercel Hobby (free) with no deployment protection, so
+judges can open it directly.
+/api/health reports status ok, version 1.0.0, model_configured true,
+openai/gpt-oss-120b through the Groq free tier.
+
+SCOPE
+36 pattern detectors (31 risk, 5 negative evidence) and 6 combination rules.
+Offline URL and domain forensics against 53 brands across 85 real domains,
+27 link shorteners and 37 high-abuse TLDs. No network lookups, no reputation
+feeds: the same message always produces the same findings.
+
+DATASET
+115 labelled messages: 70 scam across all 16 scam families, 45 safe.
+English, Hinglish and Devanagari. Every identifier is invented; phone numbers
+use the 99999xxxxx form and no scam URL points to anything that exists.
+The safe half is built from hard negatives, each paired against the scam it
+resembles: genuine OTP alerts carrying a do-not-share warning, real delivery
+notices, legitimate sale offers, a requested password reset, a genuine
+recruiter call, a friend actually asking to borrow money.
+
+MEASURED, DETERMINISTIC LAYER ONLY, OFFLINE
+Accuracy 93.0%, precision 97.0%, recall 91.4%, F1 0.941.
+6 false negatives, 2 false positives. Both false positives score 40, which the
+interface renders as "verify before you act", not as an accusation.
+Latency p50 11.7 ms, p95 17.1 ms (this machine; timing varies by host,
+the accuracy figures do not).
+Reproduce with: python -m eval.run_eval
+
+MEASURED, WITH THE MODEL LAYER
+Accuracy 91.3%, precision 88.5%, recall 98.6%, F1 0.932.
+1 false negative, 9 false positives. Latency p50 3044.6 ms, p95 5136.5 ms.
+The model answered for 105 of 115 messages; the rest hit the free tier's rate
+limit even with retries, so treat this column as indicative rather than exact.
+Reproduce with: python -m eval.run_eval --llm
+
+The honest reading is that the model nearly eliminates misses and costs false
+alarms. F1 moves slightly the wrong way. It stays on in the hosted demo because
+its explanations are materially better than the templated fallback.
+
+WHAT IS NOT CLAIMED
+No real-world corpus: the dataset is synthetic and written for this project.
+No claim that the tool catches scams it has never seen a pattern of.
+No image, audio or live-call input; text only.
+No measured user outcome, no reduction-in-fraud figure, no field trial.
+The brand table is hand-maintained; a brand absent from it cannot be checked
+for impersonation.
+The guidance is India-specific. The detection generalises; the advice does not.
+This is decision support, not legal or financial advice.
+
+KNOWN BEHAVIOUR UNDER LOAD
+The Groq free tier rate-limits bursts. If several people open the demo at once
+the model layer returns 429 and the page falls back to the deterministic layer
+instantly, showing "model unavailable" in the result line rather than hanging.
+The verdict, the evidence and the guidance are all still produced. This is the
+architecture working as designed, not a failure, and it is why the headline
+numbers are quoted for the layer that always runs.
+
+BEFORE SUBMITTING
+1. Publish the LinkedIn post in LINKEDIN_POST.txt and copy its URL.
+2. Open the deployed link on a phone once, signed out, to confirm it loads.
+3. Paste the three links from SUBMISSION_FORM_ANSWERS.txt into the form.

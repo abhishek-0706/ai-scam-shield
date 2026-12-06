@@ -15,8 +15,8 @@ A message counts as flagged at a risk score of 30 or above, which is where the i
 | Recall | 91.4% |
 | F1 | 0.941 |
 | Scam family named correctly | 45.3% of 64 flagged scams |
-| Latency p50 | 9.3 ms |
-| Latency p95 | 14.2 ms |
+| Latency p50 | 11.7 ms |
+| Latency p95 | 17.1 ms |
 
 ## Confusion matrix
 
@@ -33,7 +33,7 @@ A message counts as flagged at a risk score of 30 or above, which is where the i
 | 30 | 97.0% | 91.4% | 0.941 | 2 |
 | 35 | 96.7% | 84.3% | 0.901 | 2 |
 | 40 | 96.6% | 81.4% | 0.884 | 2 |
-| 50 | 100.0% | 65.7% | 0.793 | 0 |
+| 50 | 100.0% | 60.0% | 0.750 | 0 |
 | 60 | 100.0% | 48.6% | 0.654 | 0 |
 | 70 | 100.0% | 44.3% | 0.614 | 0 |
 
