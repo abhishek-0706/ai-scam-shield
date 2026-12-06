@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Scam Shield</title>
+<meta name="description" content="Paste a message and see why it is or is not a scam, with the evidence underlined and a clear next step.">
+<meta name="theme-color" content="#0f1420">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1420'/%3E%3Cpath d='M16 5l8 3v7.5c0 5-3.4 9.3-8 10.5-4.6-1.2-8-5.5-8-10.5V8z' fill='none' stroke='%23f0b429' stroke-width='2'/%3E%3Cpath d='M12.5 16.2l2.6 2.6 4.6-5.2' fill='none' stroke='%23f0b429' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#ffffff; --panel-2:#f0eee9; --line:#dcd7cd; --line-2:#e8e4dc;
+  --ink:#191b21; --ink-2:#4e535e; --ink-3:#7d828c;
+  --accent:#9a4a16; --accent-ink:#ffffff;
+  --crit:#a3231b; --crit-bg:#fae8e5; --crit-line:#efc4bd;
+  --high:#9a5712; --high-bg:#fbeedb; --high-line:#eed3ab;
+  --med:#7a6411;  --med-bg:#f7f0d4;  --med-line:#e6daa8;
+  --low:#5d6069;  --low-bg:#eceae6;  --low-line:#dcd8d1;
+  --ok:#1f6b3f;   --ok-bg:#e3f0e7;   --ok-line:#bcd9c6;
+  --ring:#1f5fa8;
+  --shadow:0 1px 2px rgba(20,20,25,.06), 0 10px 26px -16px rgba(20,20,25,.4);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f1420; --panel:#161c2a; --panel-2:#1d2433; --line:#2c3547; --line-2:#242c3c;
+    --ink:#eef1f6; --ink-2:#aeb6c4; --ink-3:#7e8799;
+    --accent:#f0b429; --accent-ink:#1a1407;
+    --crit:#ff8a80; --crit-bg:#2d1a1b; --crit-line:#55282a;
+    --high:#f5b462; --high-bg:#2c2318; --high-line:#5a4526;
+    --med:#e3d278;  --med-bg:#2a2718;  --med-line:#514a27;
+    --low:#9aa3b2;  --low-bg:#1f2635;  --low-line:#313a4c;
+    --ok:#7ddba3;   --ok-bg:#132a1f;   --ok-line:#28503a;
+    --ring:#7fb2ff;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 14px 32px -18px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1420; --panel:#161c2a; --panel-2:#1d2433; --line:#2c3547; --line-2:#242c3c;
+  --ink:#eef1f6; --ink-2:#aeb6c4; --ink-3:#7e8799;
+  --accent:#f0b429; --accent-ink:#1a1407;
+  --crit:#ff8a80; --crit-bg:#2d1a1b; --crit-line:#55282a;
+  --high:#f5b462; --high-bg:#2c2318; --high-line:#5a4526;
+  --med:#e3d278;  --med-bg:#2a2718;  --med-line:#514a27;
+  --low:#9aa3b2;  --low-bg:#1f2635;  --low-line:#313a4c;
+  --ok:#7ddba3;   --ok-bg:#132a1f;   --ok-line:#28503a;
+  --ring:#7fb2ff;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 14px 32px -18px rgba(0,0,0,.9);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left,0px)) 72px max(18px,env(safe-area-inset-right,0px))}
+header.top{border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:20}
+.top-in{max-width:1120px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
+.mark{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+.mark svg{display:block}
+.mark .sub{font-weight:500;color:var(--ink-3);font-size:13px;letter-spacing:0}
+.spacer{flex:1}
+button.ghost{
+  background:transparent;border:1px solid var(--line);color:var(--ink-2);
+  border-radius:9px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer;
+}
+button.ghost:hover{border-color:var(--ink-3);color:var(--ink)}
+.hero{padding:34px 0 18px;max-width:760px}
+.hero h1{font-size:clamp(26px,4vw,38px);line-height:1.15;letter-spacing:-.025em;margin:0 0 10px}
+.hero p{margin:0;color:var(--ink-2);font-size:17px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.card>.pad{padding:18px}
+.card h2{margin:0 0 4px;font-size:15px;letter-spacing:.02em;text-transform:uppercase;color:var(--ink-3)}
+textarea{
+  width:100%;min-height:190px;resize:vertical;background:var(--panel-2);color:var(--ink);
+  border:1px solid var(--line);border-radius:10px;padding:13px;font:inherit;font-size:15.5px;line-height:1.5;
+}
+textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+select{
+  background:var(--panel-2);color:var(--ink);border:1px solid var(--line);
+  border-radius:9px;padding:9px 10px;font:inherit;font-size:14px;
+}
+button.go{
+  background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;
+  padding:11px 20px;font:inherit;font-weight:650;font-size:15px;cursor:pointer;
+}
+button.go:disabled{opacity:.55;cursor:default}
+label.lbl{font-size:13px;color:var(--ink-3)}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.chip{
+  background:var(--panel-2);border:1px solid var(--line);color:var(--ink-2);
+  border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;font:inherit;font-size:13px;
+}
+.chip:hover{border-color:var(--ink-3);color:var(--ink)}
+.toggle{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-3)}
+.verdict{display:flex;gap:16px;align-items:flex-start;padding:18px;border-radius:14px;border:1px solid;}
+.v-dangerous{background:var(--crit-bg);border-color:var(--crit-line)}
+.v-suspicious{background:var(--high-bg);border-color:var(--high-line)}
+.v-likely_safe{background:var(--ok-bg);border-color:var(--ok-line)}
+.dial{position:relative;flex:0 0 86px;width:86px;height:86px}
+.dial svg{transform:rotate(-90deg)}
+.dial .num{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.v-head{font-size:19px;font-weight:700;letter-spacing:-.015em;margin:2px 0 6px}
+.v-sub{margin:0;color:var(--ink-2);font-size:15px}
+.v-meta{margin-top:9px;font-size:12.5px;color:var(--ink-3);font-family:var(--mono)}
+.msgbox{
+  margin-top:16px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;
+  padding:13px;white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.6;
+}
+mark.ev{background:transparent;color:inherit;border-bottom:2px solid;padding-bottom:1px;cursor:help}
+mark.s-critical{border-color:var(--crit);background:var(--crit-bg)}
+mark.s-high{border-color:var(--high);background:var(--high-bg)}
+mark.s-medium{border-color:var(--med);background:var(--med-bg)}
+mark.s-low{border-color:var(--low)}
+mark.s-safe{border-color:var(--ok);background:var(--ok-bg)}
+.sig{border:1px solid var(--line);border-radius:11px;margin-top:9px;overflow:hidden;background:var(--panel)}
+.sig summary{
+  list-style:none;cursor:pointer;padding:11px 13px;display:flex;gap:10px;align-items:center;
+  font-weight:600;font-size:14.5px;
+}
+.sig summary::-webkit-details-marker{display:none}
+.sig summary:hover{background:var(--panel-2)}
+.tag{
+  font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:3px 7px;border-radius:5px;border:1px solid;flex:0 0 auto;
+}
+.t-critical{color:var(--crit);background:var(--crit-bg);border-color:var(--crit-line)}
+.t-high{color:var(--high);background:var(--high-bg);border-color:var(--high-line)}
+.t-medium{color:var(--med);background:var(--med-bg);border-color:var(--med-line)}
+.t-low{color:var(--low);background:var(--low-bg);border-color:var(--low-line)}
+.t-safe{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-line)}
+.sig .body{padding:0 13px 13px;color:var(--ink-2);font-size:14.5px}
+.sig .quote{
+  margin-top:9px;font-family:var(--mono);font-size:12.5px;color:var(--ink-3);
+  border-left:3px solid var(--line);padding:3px 0 3px 10px;white-space:pre-wrap;word-break:break-word;
+}
+.src{margin-left:auto;font-size:11px;color:var(--ink-3);font-family:var(--mono);flex:0 0 auto}
+h3.sec{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:22px 0 8px}
+ul.act{margin:0;padding-left:0;list-style:none}
+ul.act li{
+  position:relative;padding:7px 0 7px 26px;border-bottom:1px solid var(--line-2);font-size:15px;
+}
+ul.act li:last-child{border-bottom:0}
+ul.act li::before{position:absolute;left:2px;top:7px;font-weight:700}
+ul.do li::before{content:"\2713";color:var(--ok)}
+ul.never li::before{content:"\00d7";color:var(--crit);font-size:18px;line-height:1.1}
+ul.verify li::before{content:"\003f";color:var(--ring)}
+.report{display:grid;gap:8px}
+.rep{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel-2)}
+.rep b{display:block;font-size:14.5px}
+.rep span{font-size:13.5px;color:var(--ink-2)}
+.rep a{color:var(--ring)}
+.reply{
+  margin-top:8px;background:var(--panel-2);border:1px dashed var(--line);border-radius:10px;
+  padding:12px;font-size:15px;color:var(--ink-2)
+}
+.hid{display:none}
+.empty{color:var(--ink-3);font-size:15px;padding:28px 4px;text-align:center}
+.err{color:var(--crit);font-size:14.5px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px}
+footer a{color:var(--ink-2)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-family:var(--mono);font-size:12.5px;color:var(--ink-3);margin-top:10px}
+.kv b{font-weight:600;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="mark">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 4l9 3.4v8c0 5.6-3.8 10.4-9 11.8-5.2-1.4-9-6.2-9-11.8v-8z" fill="none" stroke="currentColor" stroke-width="2.1"/>
+        <path d="M12 16.3l2.8 2.8 5-5.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+      </svg>
+      <span>AI Scam Shield <span class="sub">&nbsp;detect &middot; explain &middot; prevent</span></span>
+    </div>
+    <div class="spacer"></div>
+    <button class="ghost" id="theme" type="button">Theme</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <h1>Paste anything suspicious. See exactly why it is a scam.</h1>
+    <p>A message, an email, a link or what someone said on a call. You get a risk score,
+       the words that caused it underlined in your own text, and one safe thing to do next.</p>
+  </section>
+
+  <div class="grid">
+    <div class="card">
+      <div class="pad">
+        <h2>The message</h2>
+        <label class="lbl" for="text">Paste the full text, including any link.</label>
+        <textarea id="text" spellcheck="false" placeholder="Dear Customer, your account will be blocked within 24 hours as your KYC is incomplete. Update at ..."></textarea>
+        <div class="row">
+          <label class="lbl" for="channel">Arrived by</label>
+          <select id="channel">
+            <option value="sms">SMS</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="email">Email</option>
+            <option value="web">Website or ad</option>
+            <option value="call_transcript">Phone call</option>
+            <option value="unknown" selected>Not sure</option>
+          </select>
+          <button class="go" id="go" type="button">Check this message</button>
+          <label class="toggle"><input type="checkbox" id="nollm"> Rules only</label>
+        </div>
+        <div class="chips" id="chips"></div>
+        <p class="err hid" id="err"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="pad" id="out">
+        <div class="empty">The verdict, the evidence and what to do will appear here.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Built for the AI Scam Shield challenge. The rule engine is deterministic and runs
+       offline; the language model adds a second opinion and plain-language wording, and the
+       tool still answers when it is unavailable. Guidance points at
+       <a href="https://cybercrime.gov.in" rel="noopener noreferrer" target="_blank">cybercrime.gov.in</a>
+       and the 1930 helpline. This is decision support, not legal or financial advice.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var out = $("out"), textEl = $("text"), errEl = $("err");
+
+  /* ---------- theme ---------- */
+  try{
+    var saved = localStorage.getItem("shield.theme");
+    if (saved) document.documentElement.setAttribute("data-theme", saved);
+  }catch(e){}
+  $("theme").addEventListener("click", function(){
+    var cur = document.documentElement.getAttribute("data-theme");
+    var isDark = cur ? cur === "dark"
+                     : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var next = isDark ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try{ localStorage.setItem("shield.theme", next); }catch(e){}
+  });
+
+  /* ---------- helpers ---------- */
+  function el(tag, cls, txt){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  }
+  function clear(node){ while(node.firstChild) node.removeChild(node.firstChild); }
+
+  /* ---------- examples ---------- */
+  fetch("/api/examples").then(function(r){ return r.json(); }).then(function(d){
+    var box = $("chips");
+    (d.examples||[]).forEach(function(ex){
+      var b = el("button", "chip", ex.label);
+      b.type = "button";
+      b.addEventListener("click", function(){
+        textEl.value = ex.text;
+        $("channel").value = ex.channel;
+        run();
+      });
+      box.appendChild(b);
+    });
+  }).catch(function(){});
+
+  /* ---------- highlighting ---------- */
+  function renderMessage(text, signals){
+    var marks = [];
+    signals.forEach(function(s){
+      (s.evidence||[]).forEach(function(ev){
+        if (typeof ev.start === "number" && ev.end > ev.start)
+          marks.push({start:ev.start, end:ev.end, sev:s.severity, label:s.label});
+      });
+    });
+    marks.sort(function(a,b){ return a.start - b.start || b.end - a.end; });
+
+    var rank = {critical:0, high:1, medium:2, low:3, safe:4};
+    var merged = [];
+    marks.forEach(function(m){
+      var last = merged[merged.length-1];
+      if (last && m.start < last.end){
+        last.end = Math.max(last.end, m.end);
+        if (rank[m.sev] < rank[last.sev]) last.sev = m.sev;
+        if (last.labels.indexOf(m.label) < 0) last.labels.push(m.label);
+      } else {
+        merged.push({start:m.start, end:m.end, sev:m.sev, labels:[m.label]});
+      }
+    });
+
+    var box = el("div", "msgbox");
+    var cursor = 0;
+    merged.forEach(function(m){
+      if (m.start > cursor) box.appendChild(document.createTextNode(text.slice(cursor, m.start)));
+      var mk = el("mark", "ev s-" + m.sev, text.slice(m.start, m.end));
+      mk.title = m.labels.join(" · ");
+      box.appendChild(mk);
+      cursor = m.end;
+    });
+    if (cursor < text.length) box.appendChild(document.createTextNode(text.slice(cursor)));
+    return box;
+  }
+
+  /* ---------- dial ---------- */
+  function dial(score, band){
+    var wrap = el("div","dial");
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS,"svg");
+    svg.setAttribute("width","86"); svg.setAttribute("height","86");
+    svg.setAttribute("viewBox","0 0 86 86");
+    var colour = band === "dangerous" ? "var(--crit)"
+               : band === "suspicious" ? "var(--high)" : "var(--ok)";
+    var r = 36, c = 2 * Math.PI * r;
+    var bg = document.createElementNS(NS,"circle");
+    bg.setAttribute("cx","43"); bg.setAttribute("cy","43"); bg.setAttribute("r",r);
+    bg.setAttribute("fill","none"); bg.setAttribute("stroke","var(--line)");
+    bg.setAttribute("stroke-width","7");
+    var fg = document.createElementNS(NS,"circle");
+    fg.setAttribute("cx","43"); fg.setAttribute("cy","43"); fg.setAttribute("r",r);
+    fg.setAttribute("fill","none"); fg.setAttribute("stroke",colour);
+    fg.setAttribute("stroke-width","7"); fg.setAttribute("stroke-linecap","round");
+    fg.setAttribute("stroke-dasharray", c.toFixed(1));
+    fg.setAttribute("stroke-dashoffset", (c * (1 - score/100)).toFixed(1));
+    svg.appendChild(bg); svg.appendChild(fg);
+    wrap.appendChild(svg);
+    var n = el("div","num", String(score));
+    n.style.color = colour;
+    wrap.appendChild(n);
+    return wrap;
+  }
+
+  /* ---------- render ---------- */
+  function render(d, original){
+    clear(out);
+
+    var v = el("div","verdict v-" + d.verdict);
+    v.appendChild(dial(d.risk_score, d.verdict));
+    var right = el("div");
+    right.style.minWidth = "0";
+    right.appendChild(el("div","v-head", d.verdict_label + " — " + d.scam_type_label));
+    right.appendChild(el("p","v-sub", d.headline));
+    if (d.summary) {
+      var sum = el("p","v-sub", d.summary);
+      sum.style.marginTop = "8px";
+      right.appendChild(sum);
+    }
+    var eng = d.engine || {};
+    right.appendChild(el("div","v-meta",
+      "risk " + d.risk_score + "/100 · confidence " + d.confidence +
+      " · rules " + eng.rules_score +
+      (eng.model_used ? " · model " + eng.model_risk + " (" +
+        (eng.model_delta >= 0 ? "+" : "") + eng.model_delta + ")" : " · model off") +
+      " · " + eng.latency_ms + " ms"));
+    v.appendChild(right);
+    out.appendChild(v);
+
+    out.appendChild(renderMessage(original, d.signals || []));
+
+    var sigs = d.signals || [];
+    if (sigs.length){
+      out.appendChild(el("h3","sec","Why — " + sigs.length + " signal" + (sigs.length===1?"":"s")));
+      sigs.forEach(function(s, i){
+        var det = el("details","sig");
+        if (i < 3) det.open = true;
+        var sum = el("summary");
+        sum.appendChild(el("span","tag t-" + s.severity, s.severity));
+        sum.appendChild(el("span", null, s.label));
+        if (s.source === "model") sum.appendChild(el("span","src","model"));
+        det.appendChild(sum);
+        var body = el("div","body");
+        body.appendChild(el("div", null, s.why));
+        (s.evidence||[]).slice(0,3).forEach(function(ev){
+          if (ev.text) body.appendChild(el("div","quote", "“" + ev.text.trim() + "”"));
+        });
+        det.appendChild(body);
+        out.appendChild(det);
+      });
+    }
+
+    var g = d.guidance || {};
+    if ((g.do||[]).length){
+      out.appendChild(el("h3","sec","Do this now"));
+      var ul = el("ul","act do");
+      g.do.forEach(function(t){ ul.appendChild(el("li",null,t)); });
+      out.appendChild(ul);
+    }
+    if ((g.never||[]).length){
+      out.appendChild(el("h3","sec","Never"));
+      var un = el("ul","act never");
+      g.never.forEach(function(t){ un.appendChild(el("li",null,t)); });
+      out.appendChild(un);
+    }
+    if ((g.verify||[]).length){
+      out.appendChild(el("h3","sec","How to check for yourself"));
+      var uv = el("ul","act verify");
+      g.verify.forEach(function(t){ uv.appendChild(el("li",null,t)); });
+      out.appendChild(uv);
+    }
+    if (d.suggested_reply){
+      out.appendChild(el("h3","sec","A reply that gives them nothing"));
+      var rp = el("div","reply", d.suggested_reply);
+      out.appendChild(rp);
+      var cp = el("button","chip","Copy this reply");
+      cp.type = "button";
+      cp.style.marginTop = "8px";
+      cp.addEventListener("click", function(){
+        navigator.clipboard.writeText(d.suggested_reply).then(function(){
+          cp.textContent = "Copied";
+          setTimeout(function(){ cp.textContent = "Copy this reply"; }, 1600);
+        }).catch(function(){ cp.textContent = "Copy failed"; });
+      });
+      out.appendChild(cp);
+    }
+    if ((g.report_to||[]).length){
+      out.appendChild(el("h3","sec","Where to report it"));
+      var rep = el("div","report");
+      g.report_to.forEach(function(r){
+        var box = el("div","rep");
+        box.appendChild(el("b",null,r.name));
+        box.appendChild(el("span",null,r.how));
+        if (/^https:\/\//.test(r.contact)){
+          var a = el("a",null,r.contact);
+          a.href = r.contact; a.target = "_blank"; a.rel = "noopener noreferrer";
+          var p = el("div"); p.appendChild(a); box.appendChild(p);
+        } else {
+          box.appendChild(el("div",null,r.contact));
+        }
+        rep.appendChild(box);
+      });
+      out.appendChild(rep);
+    }
+
+    if ((d.links||[]).length){
+      out.appendChild(el("h3","sec","Links found"));
+      var kv = el("div","kv");
+      d.links.forEach(function(l){
+        kv.appendChild(el("b",null,l.domain));
+        kv.appendChild(el("span",null, l.findings.length ? l.findings.join(", ") : "no findings"));
+      });
+      out.appendChild(kv);
+    }
+  }
+
+  /* ---------- run ---------- */
+  var busy = false;
+  function run(){
+    if (busy) return;
+    var text = textEl.value;
+    errEl.classList.add("hid");
+    if (!text.trim()){
+      errEl.textContent = "Paste a message first.";
+      errEl.classList.remove("hid");
+      return;
+    }
+    busy = true;
+    var btn = $("go");
+    btn.disabled = true;
+    clear(out);
+    var load = el("div","empty");
+    load.appendChild(el("span","spin"));
+    load.appendChild(document.createTextNode("  Reading the message…"));
+    out.appendChild(load);
+
+    fetch("/api/analyze", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ text:text, channel:$("channel").value, use_llm: !$("nollm").checked })
+    }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, body:j}; }); })
+      .then(function(res){
+        if (!res.ok || !res.body.ok) throw new Error(res.body.message || "The check failed.");
+        render(res.body, text);
+      })
+      .catch(function(e){
+        clear(out);
+        var p = el("div","empty");
+        p.appendChild(el("div","err", e.message || "Something went wrong."));
+        out.appendChild(p);
+      })
+      .then(function(){ busy = false; btn.disabled = false; });
+  }
+
+  $("go").addEventListener("click", run);
+  textEl.addEventListener("keydown", function(e){
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") run();
+  });
+})();
+</script>
+</body>
+</html>
