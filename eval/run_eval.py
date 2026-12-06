@@ -38,11 +38,32 @@ def load():
     return rows
 
 
-def run(rows, use_llm):
+def run(rows, use_llm, retries=4):
+    """Analyse every row, retrying when the provider rate-limits.
+
+    The live application deliberately does NOT retry: a user waiting on a scam
+    warning is better served by an instant deterministic answer than by a
+    backoff loop. A measurement is the opposite case — a run where the model
+    silently answered for only half the dataset is not a measurement of the
+    model, so here a 429 is waited out rather than absorbed.
+    """
     out = []
     for row in rows:
         t0 = time.perf_counter()
         res = analyse_sync(row["text"], row.get("channel", "unknown"), use_llm=use_llm)
+        if use_llm:
+            delay = 5
+            attempt = 0
+            while (attempt < retries
+                   and not res["engine"]["model_used"]
+                   and "429" in str(res["engine"].get("model_error") or "")):
+                print("  rate limited on " + row["id"] + ", waiting " + str(delay) + "s",
+                      file=sys.stderr)
+                time.sleep(delay)
+                t0 = time.perf_counter()
+                res = analyse_sync(row["text"], row.get("channel", "unknown"), use_llm=True)
+                delay = min(delay * 2, 60)
+                attempt += 1
         ms = (time.perf_counter() - t0) * 1000
         out.append({
             "id": row["id"],
@@ -126,6 +147,10 @@ def report(results, use_llm):
         " of " + str(len(typed)) + " flagged scams |")
     add("| Latency p50 | " + f"{p50:.1f} ms" + " |")
     add("| Latency p95 | " + f"{p95:.1f} ms" + " |")
+    if use_llm:
+        answered = sum(1 for r in results if r["model_used"])
+        add("| Messages the model actually answered for | " + str(answered) + " of " +
+            str(total) + " |")
     add("")
     add("## Confusion matrix")
     add("")

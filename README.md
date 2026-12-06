@@ -142,15 +142,35 @@ negatives — genuine OTP alerts that warn you not to share them, real delivery 
 sale offers, a legitimate password reset, a real recruiter call, a friend genuinely asking to
 borrow money. Each is paired against the scam it resembles.
 
-| Metric | Deterministic layer only, no network |
-| --- | --- |
-| Accuracy | **93.0%** |
-| Precision | **97.0%** |
-| Recall | **91.4%** |
-| F1 | **0.941** |
-| Scam family named correctly | 45.3% of flagged scams |
-| Latency p50 | 9.3 ms |
-| Latency p95 | 14.2 ms |
+| Metric | Rules only, offline | Rules + `gpt-oss-120b` |
+| --- | --- | --- |
+| Accuracy | **93.0%** | 91.3% |
+| Precision | **97.0%** | 88.5% |
+| Recall | 91.4% | **98.6%** |
+| F1 | **0.941** | 0.932 |
+| False negatives | 6 | **1** |
+| False positives | **2** | 9 |
+| Scam family named correctly | 45.3% | 46.4% |
+| Latency p50 | **9.3 ms** | 3,045 ms |
+| Latency p95 | **14.2 ms** | 5,137 ms |
+
+The model layer is a trade, not an upgrade, and the honest reading is that **it nearly
+eliminates misses and costs false alarms**: six scams slipped past the lexicon and only one
+slipped past both, but false positives went from two to nine, latency rose by a factor of
+330, and F1 moved slightly the wrong way. It also writes visibly better explanations than
+the templated fallback, which is why it stays on by default in the hosted demo. Rebalancing
+the fusion weights so the model can confirm a risk more easily than it can invent one is the
+clearest next improvement.
+
+Two caveats on that right-hand column, both of which took a second measurement to find.
+Groq's free tier rate-limits a 115-message batch hard: an earlier run silently answered with
+the model for only **56 of 115** messages and reported recall of 100%, which was noise, not a
+result. The harness now retries on `429` and the run above reached **105 of 115**. The live
+application deliberately does *not* retry — someone waiting on a scam warning is better served
+by an instant deterministic answer than a backoff loop — so under load the hosted demo falls
+back to the left-hand column, which is the architecture working rather than failing.
+
+Confusion matrix, rules only:
 
 |  | flagged | not flagged |
 | --- | --- | --- |
@@ -167,10 +187,10 @@ deadline; a romance request where the strongest signal is a demand for secrecy a
 family member; and the delivery-OTP phone call, which is genuinely close to the legitimate
 version and where the mitigation above trades a little recall for two fewer false alarms.
 
-Scam-family naming is the weakest number at 45.3%. It drives which guidance playbook is
-shown, and the near-misses are mostly between adjacent families — `otp_theft` called
-`phishing` — whose advice overlaps heavily. The model layer supplies a family too and is
-expected to improve this; that figure is not yet measured, see *Honest limitations*.
+Scam-family naming is the weakest number either way, 45.3% rules-only and 46.4% with the
+model. It drives which guidance playbook is shown, and the near-misses are mostly between
+adjacent families — `otp_theft` called `phishing` — whose advice overlaps heavily. The model
+barely helps here, which was not what I expected and is the second thing worth fixing.
 
 ---
 
@@ -293,9 +313,9 @@ api/index.py     Vercel entry point
 
 ## Honest limitations
 
-- **The headline numbers are the deterministic layer alone.** The model layer is implemented
-  and falls back cleanly, but no measurement with a live key is included here, so no claim is
-  made about what it adds. `python -m eval.run_eval --llm` produces that number.
+- **Both columns are measured, but they are not equally solid.** The rules column is exact
+  and reproducible offline. The model column was measured against a free tier that
+  rate-limited ten of the 115 messages even with retries, so treat it as indicative.
 - **The dataset is synthetic.** 115 messages written for this project, covering 16 scam
   families in English, Hinglish and Devanagari. It is a real test because the negatives are
   hard, not because it is large. These numbers would not survive contact with a live SMS feed
