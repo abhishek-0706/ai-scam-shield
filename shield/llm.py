@@ -20,7 +20,7 @@ import os
 import re
 
 DEFAULT_BASE = "https://api.groq.com/openai/v1"
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_MODEL = "openai/gpt-oss-120b"
 TIMEOUT_S = float(os.environ.get("LLM_TIMEOUT", "12"))
 MAX_CHARS = 6000
 

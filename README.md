@@ -215,7 +215,7 @@ To add the model layer, copy `.env.example` to `.env` and set `LLM_API_KEY`, or 
 ```bash
 export LLM_API_KEY=...          # any OpenAI-compatible provider
 export LLM_BASE_URL=https://api.groq.com/openai/v1
-export LLM_MODEL=llama-3.3-70b-versatile
+export LLM_MODEL=openai/gpt-oss-120b
 ```
 
 Any OpenAI-compatible endpoint works, and several have a free tier that needs no card:
