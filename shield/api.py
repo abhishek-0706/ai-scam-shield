@@ -87,7 +87,8 @@ def _health():
         "status": "ok",
         "version": VERSION,
         "model_configured": llm.configured(),
-        "model": os.environ.get("LLM_MODEL", llm.DEFAULT_MODEL) if llm.configured() else None,
+        "model": os.environ.get("LLM_MODEL", llm.DEFAULT_MODEL),
+        "base_url": os.environ.get("LLM_BASE_URL", llm.DEFAULT_BASE),
         "note": "The rule engine answers with or without a model key.",
     }
 

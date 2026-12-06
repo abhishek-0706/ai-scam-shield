@@ -362,7 +362,9 @@ footer a{color:var(--ink-2)}
       "risk " + d.risk_score + "/100 · confidence " + d.confidence +
       " · rules " + eng.rules_score +
       (eng.model_used ? " · model " + eng.model_risk + " (" +
-        (eng.model_delta >= 0 ? "+" : "") + eng.model_delta + ")" : " · model off") +
+        (eng.model_delta >= 0 ? "+" : "") + eng.model_delta + ")"
+        : eng.model_error ? " · model unavailable: " + eng.model_error
+        : " · model off") +
       " · " + eng.latency_ms + " ms"));
     v.appendChild(right);
     out.appendChild(v);
